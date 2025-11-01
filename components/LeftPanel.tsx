@@ -6,6 +6,7 @@ import { LogInfo } from './LogInfo';
 import { LogCheckButtons } from './LogCheckButtons';
 import { Card } from './Card';
 import { FlightPathMap } from './FlightPathMap';
+import LogExportButton from './LogExportButton';
 
 interface LeftPanelProps {
     onFileParse: (file: File) => void;
@@ -47,6 +48,17 @@ export const LeftPanel: React.FC<LeftPanelProps> = (props) => {
                     onChartGroupToggle={props.onChartGroupToggle}
                     addActionLog={addActionLog}
                     disabled={!props.hasLogData}
+                />
+            </div>
+            <div>
+                <LogExportButton 
+                    onClick={() => {
+                        if (!hasLogData) {
+                            alert('請先上傳並分析日誌檔案。');
+                            return;
+                        }
+                        // addActionLog('匯出日誌按鈕被點擊。');
+                    }}  
                 />
             </div>
             
