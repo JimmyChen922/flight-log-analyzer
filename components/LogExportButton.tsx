@@ -13,8 +13,11 @@ const LogExportButton: React.FC<LogExportButtonProps> = ({ onClick }) => {
                 onClick={onClick}
                 className="w-full font-bold py-2 px-4 rounded-md transition-colors bg-primary text-white hover:bg-primary-dark text-sm"
             >
-                匯出日誌
+                匯出為 PDF 文件
             </button>
+            <p className="text-xs text-text-secondary mt-2 text-center">
+                將包含飛行資訊、數據摘要和圖表分析
+            </p>
         </div>
         </Card>
     );

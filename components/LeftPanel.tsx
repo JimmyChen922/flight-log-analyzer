@@ -1,6 +1,6 @@
 
 import React, { useEffect, useRef } from 'react';
-import { ChartGroup, ActionLog, FlightInfo, FlightPathPoint } from '../types';
+import { ChartGroup, ActionLog, FlightInfo, FlightPathPoint, LogData } from '../types';
 import { RmaInfo } from './RmaInfo';
 import { LogInfo } from './LogInfo';
 import { LogCheckButtons } from './LogCheckButtons';
@@ -24,10 +24,11 @@ interface LeftPanelProps {
     addActionLog: (message: string) => void;
     hasLogData: boolean;
     syncTime: number | null;
+    logData: LogData | null;
 }
 
 export const LeftPanel: React.FC<LeftPanelProps> = (props) => {
-    const { actionLogs, addActionLog, flightPath, hasLogData, syncTime } = props;
+    const { actionLogs, addActionLog, flightPath, hasLogData, syncTime, logData, flightInfo, activeChartGroups, fileName } = props;
     const logContainerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -35,6 +36,34 @@ export const LeftPanel: React.FC<LeftPanelProps> = (props) => {
             logContainerRef.current.scrollTop = logContainerRef.current.scrollHeight;
         }
     }, [actionLogs]);
+
+    const handleExportToPDF = async () => {
+        if (!hasLogData || !logData || !flightInfo) {
+            alert('請先上傳並分析日誌檔案。');
+            return;
+        }
+
+        try {
+            addActionLog('開始匯出 PDF 文件...');
+            
+            // 動態載入匯出模組
+            const { exportToPDF } = await import('../services/pdfExporter');
+            
+            await exportToPDF({
+                logData,
+                flightInfo,
+                flightPath,
+                activeChartGroups,
+                fileName
+            });
+            
+            addActionLog('PDF 文件匯出成功！');
+        } catch (error) {
+            console.error('匯出失敗:', error);
+            addActionLog(`匯出失敗: ${error instanceof Error ? error.message : '未知錯誤'}`);
+            alert('匯出失敗，請檢查控制台以獲取詳細錯誤資訊。');
+        }
+    };
 
     return (
         <div className="flex flex-col gap-6">
@@ -52,13 +81,7 @@ export const LeftPanel: React.FC<LeftPanelProps> = (props) => {
             </div>
             <div>
                 <LogExportButton 
-                    onClick={() => {
-                        if (!hasLogData) {
-                            alert('請先上傳並分析日誌檔案。');
-                            return;
-                        }
-                        // addActionLog('匯出日誌按鈕被點擊。');
-                    }}  
+                    onClick={handleExportToPDF}
                 />
             </div>
             

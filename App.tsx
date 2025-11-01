@@ -97,6 +97,7 @@ export default function App() {
         addActionLog,
         hasLogData: !!logData,
         syncTime,
+        logData,
     }), [handleFileParse, fileName, flightInfo, flightPath, isLoading, error, activeChartGroups, handleChartGroupToggle, isSmooth, toggleTheme, actionLogs, addActionLog, logData, syncTime]);
 
     return (
